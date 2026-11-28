@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: informe-coyuntura-completo
+expected_outcome: |
+  Genera el informe con cifras verificadas y advierte que falta revisión editorial por un economista.

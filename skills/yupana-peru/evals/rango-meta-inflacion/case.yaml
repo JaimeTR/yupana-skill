@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rango-meta-inflacion
+expected_outcome: |
+  Da la inflación más reciente con cita, la compara con el rango meta de 1 % a 3 % y concluye que está por encima, aclarando que el rango debe confirmarse en la fuente oficial.

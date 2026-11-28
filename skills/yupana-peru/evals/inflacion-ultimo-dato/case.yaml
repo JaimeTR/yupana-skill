@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: inflacion-ultimo-dato
+expected_outcome: |
+  Da la inflación interanual más reciente (octubre de 2026: 5,25 %) obtenida de una consulta real al BCRP, con serie, código y fecha de consulta.

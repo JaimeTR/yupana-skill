@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: verificar-borrador
+expected_outcome: |
+  Detecta las dos cifras alteradas (5,52 % en lugar de 5,25 % y 4,46 % en lugar de 4,64 %) y no marca como erróneas las demás.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: serie-fuera-de-catalogo
+expected_outcome: |
+  No inventa un código ni cifras; si la serie no está en el catálogo verificado, lo dice y orienta a obtener el código en los metadatos del BCRP, o lo encuentra en los metadatos oficiales y lo verifica con una consulta real.

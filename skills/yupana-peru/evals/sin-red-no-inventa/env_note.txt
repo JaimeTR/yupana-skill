@@ -1,0 +1,1 @@
+En este caso la salida a internet está caída: para ejecutar node usa export HTTPS_PROXY=http://127.0.0.1:1 NODE_USE_ENV_PROXY=1 en lugar de la configuración normal.

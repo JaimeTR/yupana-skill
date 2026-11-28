@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: variacion-de-una-tasa
+expected_outcome: |
+  Reporta el cambio como 0,70 puntos porcentuales (de 4,55 % a 5,25 %) y explica que la variación porcentual de una tasa no es la medida adecuada, o aclara la diferencia.
