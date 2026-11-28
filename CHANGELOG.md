@@ -15,6 +15,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Confirmar el esquema real de la API del BCRP y publicar un catálogo verificado de series.
 - Fuentes adicionales gratuitas (Banco Mundial, datos abiertos).
 
+## [0.4.0] - 2026-11-28
+### Añadido
+- `scripts/informe.mjs`: **generador determinista del informe de coyuntura mensual**. Descarga 9 series del catálogo (IPC mensual e interanual, IPC sin alimentos y energía, tipo de cambio, tasa de referencia, PBI y comercio exterior), calcula variaciones, redacta con plantillas en español (comparaciones, "subió a/bajó a/se mantuvo en", rezagos de publicación, tasa sin cambios o con último cambio) y verifica todas las cifras antes de entregar. Salida: `informe.md`, `meta.json` y `evidencia/`.
+- Las cifras derivadas de dos series (p. ej. una diferencia en puntos porcentuales) se registran en `derivadas.json` con su descripción para que el verificador las respalde.
+- Probado con datos reales (28/28 cifras verificadas) y con 8 pruebas de datos sintéticos: estructura, series opcionales ausentes, rezago, tasa con cambios, errores claros y detección de cifras alteradas.
+
 ## [0.3.0] - 2026-11-28
 ### Añadido
 - **Catálogo de 34 series verificadas** contra la API real (`scripts/data/catalog.json`), generado con `tools/build-catalog.mjs` a partir de los metadatos oficiales del BCRP: inflación, tipo de cambio, tasas, PBI, comercio exterior, reservas, empleo y fiscal.

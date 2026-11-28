@@ -4,7 +4,7 @@
 
 ---
 
-> **Estado:** v0.3.0. Conocimiento, plantillas, cálculos y cliente del BCRP listos. Probado de punta a punta con datos reales del BCRP (API pública y gratuita, sin clave): búsqueda en un catálogo de 34 series verificadas, consulta, cálculos, informe y verificación de cifras (ver `examples/`).
+> **Estado:** v0.4.0. Conocimiento, plantillas, cálculos y cliente del BCRP listos. Probado de punta a punta con datos reales del BCRP (API pública y gratuita, sin clave): búsqueda en un catálogo de 34 series verificadas, consulta, cálculos, informe y verificación de cifras (ver `examples/`).
 
 ## ¿Qué problema resuelve?
 Hacer un informe económico del Perú consume horas en buscar datos, limpiarlos, calcular variaciones, darle formato y citar. Los asistentes de IA genéricos, además, inventan cifras. Yupana obliga a que **cada número tenga fuente, código, URL y fecha de consulta**.
@@ -13,6 +13,7 @@ Hacer un informe económico del Perú consume horas en buscar datos, limpiarlos,
 | Componente | Para qué |
 |---|---|
 | `scripts/bcrp.mjs` | Busca series en un catálogo verificado y las descarga de la API pública del BCRP con su cita |
+| `scripts/informe.mjs` | Genera el informe de coyuntura mensual completo (texto, evidencia, metadatos) con datos reales y lo verifica |
 | `scripts/verify.mjs` | Verifica que cada cifra de un informe coincida con los datos descargados (sale con error si hay cifras sin respaldo) |
 | `scripts/lib/calc.mjs` | Variaciones mensual, interanual, acumulada y medias móviles (sin interpolar) |
 | `references/` | Guías: indicadores, fuentes peruanas, metodología, redacción, econometría, citas, glosario |
@@ -41,7 +42,8 @@ Ver [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Hoja de ruta
 - [x] v0.1: conocimiento, plantillas, cálculos, cliente BCRP
 - [x] v0.3: catálogo verificado de 34 series del BCRP, búsqueda, reintentos y ejemplo real
-- [ ] v0.4: más series (sectores, fiscal, monetario) y respaldo con Banco Mundial
+- [x] v0.4: generador automático del informe de coyuntura mensual
+- [ ] v0.5: más series (sectores, fiscal, monetario) y respaldo con Banco Mundial
 - [x] v0.2: verificador de cifras (`verify.mjs`)
 - [ ] v1.0: skill estable + web app (ver proyecto `yupana-web`)
 

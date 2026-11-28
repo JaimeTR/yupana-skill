@@ -1,6 +1,6 @@
 ---
 name: yupana-peru
-version: 0.3.0
+version: 0.4.0
 author: Jaime TR
 license: MIT
 description: Consulta series económicas del Perú (BCRP y otras fuentes públicas gratuitas), calcula variaciones y redacta informes de coyuntura en español con cada cifra citada. Úsalo cuando pidan datos, gráficos o análisis de inflación, PBI, tipo de cambio, tasa de referencia, comercio exterior u otras variables macroeconómicas del Perú.
@@ -46,7 +46,14 @@ Cada serie trae `decimals`: los decimales con que el BCRP publica el dato. **Red
 
 Formatos de periodo soportados (observados en la API real): mensual (`Ene.2024`), trimestral (`T1.2024` o `T3.26`), anual (`2024`) y diario (`27.Nov.26`). Otros devuelven `null` en los cálculos; avísalo.
 
-## Flujo para un informe de coyuntura
+## Informe de coyuntura automático
+Para el informe mensual estándar (precios, tipo de cambio, tasa de referencia, y si hay datos, PBI y comercio exterior) hay un generador determinista que descarga, calcula, redacta con plantillas y **verifica** las cifras:
+```bash
+node scripts/informe.mjs [--hasta AAAA-MM] [--out carpeta]
+```
+Escribe `informe.md`, `meta.json` y `evidencia/*.json` y termina con error (código 1) si alguna cifra no coincide con su evidencia. Sin `--hasta` usa el último mes con dato del IPC. Las series que publican con rezago se marcan como "último dato disponible". El texto solo **describe** los datos: si el usuario quiere interpretación o contexto, añádela tú marcándola como interpretación y vuelve a verificar con `verify.mjs`. El informe sale con "revisión editorial pendiente": no lo presentes como revisado por un economista.
+
+## Flujo para un informe de coyuntura a medida
 1. Define periodo y variables con el usuario (inflación, actividad, tipo de cambio, tasa, sector externo).
 2. Consulta cada serie con el script y guarda la salida.
 3. Calcula las variaciones necesarias con `--calc`.
@@ -82,7 +89,7 @@ Si el usuario es **estudiante**, explica los conceptos y el método con más det
 ## Estilo de redacción
 Español claro y directo. Primero el hallazgo, luego el dato que lo respalda. Unidades y periodo siempre explícitos ("3,2 % interanual en mayo de 2025"). Sin adjetivos que la cifra no justifique.
 
-## Límites actuales (v0.3.x)
+## Límites actuales (v0.4.x)
 - Solo fuente BCRP vía API pública y 34 series verificadas (`references/series-bcrp.md`). Más series y más fuentes gratuitas se añadirán después.
 - URL y formato de respuesta confirmados con la guía oficial y una respuesta real del BCRP.
 - Revisa las Condiciones de Uso de BCRPData antes de redistribuir datos.
