@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildUrl, parseResponse, fetchSeries, BcrpError, USER_AGENT } from "../../skills/yupana-peru/scripts/lib/bcrp-client.mjs";
+import { buildUrl, parseResponse, fetchSeries, BcrpError, USER_AGENT, isChallengePage } from "../../skills/yupana-peru/scripts/lib/bcrp-client.mjs";
 
 // FIXTURE SINTÉTICO: forma esperada de la respuesta, valores inventados. No es un dato real.
 const sintetico = {
@@ -62,7 +62,7 @@ test("fetchSeries: HTTP de error persistente -> BcrpError con status tras agotar
   let calls = 0;
   const fake = async () => { calls++; return { ok: false, status: 503 }; };
   await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake, delayMs: 0 }), (e) => e instanceof BcrpError && e.status === 503);
-  assert.equal(calls, 4); // 1 intento + 3 reintentos
+  assert.equal(calls, 5); // 1 intento + 4 reintentos
 });
 test("fetchSeries: reintenta un 403 intermitente y tiene éxito (registra los intentos)", async () => {
   const seq = [{ ok: false, status: 403 }, { ok: false, status: 403 }, { ok: true, status: 200, json: async () => sintetico }];
@@ -93,4 +93,26 @@ test("fetchSeries se identifica con un User-Agent descriptivo (el BCRP rechaza l
   assert.equal(init.headers["User-Agent"], USER_AGENT);
   assert.match(USER_AGENT, /^yupana-skill\/\S+ \(\+https:\/\/github\.com\//);
   assert.ok(!/@/.test(USER_AGENT)); // sin correos ni datos personales
+});
+
+const DESAFIO = `<html style="height:100%"><head><META NAME="ROBOTS" CONTENT="NOINDEX, NOFOLLOW"></head><body><iframe id="main-iframe" src="/_Incapsula_Resource?CWUDNSAI=23&xinfo=1" frameborder=0></iframe></body></html>`;
+test("página de desafío anti-bots (Incapsula) con estado 200: se reconoce y se reintenta hasta tener éxito", async () => {
+  assert.equal(isChallengePage(DESAFIO), true);
+  assert.equal(isChallengePage('{"config":{}}'), false);
+  const seq = [{ ok: true, status: 200, text: async () => DESAFIO }, { ok: false, status: 403, text: async () => DESAFIO }, { ok: true, status: 200, text: async () => JSON.stringify(sintetico) }];
+  let i = 0;
+  const r = await fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: async () => seq[i++], delayMs: 0 });
+  assert.equal(r.source.attempts, 3);
+  assert.equal(r.series.length, 2);
+});
+test("desafío anti-bots persistente: el error lo dice con claridad (no 'JSON inválido') y marca blocked", async () => {
+  let calls = 0;
+  const fake = async () => { calls++; return { ok: true, status: 200, text: async () => DESAFIO }; };
+  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake, delayMs: 0 }), (e) => e instanceof BcrpError && e.blocked === true && /anti-bots/.test(e.message));
+  assert.equal(calls, 5); // 1 intento + 4 reintentos
+});
+test("respuesta que no es JSON ni desafío: error de JSON inválido, sin reintentos", async () => {
+  let calls = 0;
+  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: async () => { calls++; return { ok: true, status: 200, text: async () => "<html>otra cosa</html>" }; }, delayMs: 0 }), /no devolvió JSON válido/);
+  assert.equal(calls, 1);
 });

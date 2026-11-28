@@ -64,17 +64,20 @@ export function parseResponse(raw, { url, retrievedAt } = {}) {
   };
 }
 
-// El BCRP responde a veces 403 de forma intermitente (filtro anti-abuso) y, como cualquier servicio, 429/5xx o cortes de red.
-// Se reintenta con espera creciente; si se agotan los intentos se informa el error real (nunca se inventan datos).
+// El servidor del BCRP está detrás de un filtro anti-bots (Incapsula) que a veces responde con una página HTML de desafío,
+// con estado 403 o incluso 200, en lugar del JSON. Es intermitente y depende de la IP de salida. Se reintenta con espera
+// creciente; si se agotan los intentos se informa el motivo real (nunca se inventan datos).
 const RETRY_STATUS = (st) => st === 403 || st === 429 || (st >= 500 && st <= 599);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const isChallengePage = (text) => /_Incapsula_Resource|Incapsula incident|<iframe id="main-iframe"/i.test(String(text).slice(0, 4000));
+const BLOCKED_MSG = "El servidor del BCRP bloqueó la consulta con su filtro anti-bots (Incapsula). Suele ser temporal o depender de la IP de tu red: reintenta en unos minutos o descarga la serie desde el portal BCRPData";
 
-export async function fetchSeries(codes, from, to, { lang = "esp", fetchImpl = fetch, retries = 3, delayMs = 800 } = {}) {
+export async function fetchSeries(codes, from, to, { lang = "esp", fetchImpl = fetch, retries = 4, delayMs = 1000 } = {}) {
   const url = buildUrl(codes, from, to, lang);
   const headers = { "User-Agent": process.env.YUPANA_USER_AGENT || USER_AGENT, Accept: "application/json" };
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt++) {
-    if (attempt > 0) await sleep(delayMs * 2 ** (attempt - 1) + Math.floor(Math.random() * delayMs * 0.25));
+    if (attempt > 0) await sleep(delayMs * 2 ** Math.min(attempt - 1, 3) + Math.floor(Math.random() * delayMs * 0.25));
     let res;
     try {
       res = await fetchImpl(url, { headers });
@@ -82,13 +85,20 @@ export async function fetchSeries(codes, from, to, { lang = "esp", fetchImpl = f
       lastError = new BcrpError(`No se pudo conectar con el BCRP: ${e.message}`, { url });
       continue;
     }
+    const body = typeof res.text === "function" ? await res.text().catch(() => "") : null;
     if (!res.ok) {
-      lastError = new BcrpError(`El BCRP respondió ${res.status}`, { status: res.status, url });
+      const blocked = body != null && isChallengePage(body);
+      lastError = new BcrpError(blocked ? BLOCKED_MSG : `El BCRP respondió ${res.status}`, { status: res.status, url });
+      lastError.blocked = blocked;
       if (RETRY_STATUS(res.status)) continue;
       throw lastError; // 404 u otros: reintentar no ayuda
     }
     let raw;
-    try { raw = await res.json(); } catch { throw new BcrpError("El BCRP no devolvió JSON válido", { url }); }
+    try { raw = body != null ? JSON.parse(body) : await res.json(); }
+    catch {
+      if (body != null && isChallengePage(body)) { lastError = new BcrpError(BLOCKED_MSG, { status: res.status, url }); lastError.blocked = true; continue; }
+      throw new BcrpError("El BCRP no devolvió JSON válido", { url });
+    }
     const out = parseResponse(raw, { url });
     out.source.attempts = attempt + 1;
     return out;

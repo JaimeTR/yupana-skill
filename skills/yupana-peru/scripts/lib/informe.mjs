@@ -94,7 +94,7 @@ export async function buildReport({ fetchSeries, until, today = new Date().toISO
   if (C) {
     const verbo = C.dif == null || Math.abs(C.dif) <= 0.005 ? "fue" : C.dif > 0 ? "subió a" : "bajó a";
     const comp = C.prev ? `, frente a ${fmt(C.prev.value, C.d.dec)} % en ${C.mesPrev}` : "";
-    const f = `El IPC sin alimentos y energía, que excluye los componentes más volátiles, ${verbo} ${fmt(C.cur.value, C.d.dec)} % interanual en ${C.mes}${comp} ${cite("core12m")}`;
+    const f = `El IPC sin alimentos y energía, que excluye por completo esos dos grupos, ${verbo} ${fmt(C.cur.value, C.d.dec)} % interanual en ${C.mes}${comp} ${cite("core12m")}`;
     resumen.push(`- ${f}.`); precios.push(`${f}.${A && C ? ` La diferencia con la inflación general fue de ${pp(derive(Math.abs(A.cur.value - C.cur.value), `diferencia entre ${A.d.code} y ${C.d.code} en ${A.mes}`), A.d.dec)}.` : ""}`);
   }
   const T = info("tc");
@@ -134,7 +134,7 @@ export async function buildReport({ fetchSeries, until, today = new Date().toISO
   const secciones = [["Precios e inflación", precios], ["Tipo de cambio y política monetaria", cambio], ["Actividad económica", actividad], ["Sector externo", externo]]
     .filter(([, arr]) => arr.length)
     .map(([t, arr], k) => `## ${k + 1}. ${t}\n${arr.join("\n\n")}`).join("\n\n");
-  const markdown = `# ${titulo}
+  let markdown = `# ${titulo}
 
 *Generado automáticamente con Yupana a partir de las series del BCRP citadas al final. Cada cifra fue verificada contra los datos descargados; la interpretación no ha sido revisada por un economista.*
 
@@ -153,6 +153,15 @@ ${secciones}
 |---|---|---|---|---|
 ${filas.join("\n")}
 `;
+
+  // Renumera las citas por orden de aparición en el texto y reordena la tabla de fuentes.
+  const aparicion = [];
+  const cuerpo = markdown.slice(0, markdown.indexOf("## Fuentes"));
+  for (const m of cuerpo.matchAll(/\[(\d+)\]/g)) if (!aparicion.includes(Number(m[1]))) aparicion.push(Number(m[1]));
+  const nuevo = new Map(aparicion.map((old, i) => [old, i + 1]));
+  const fuentesSec = markdown.slice(markdown.indexOf("## Fuentes"));
+  const filasOrd = aparicion.map((old) => filas[old - 1].replace(/^\| \d+ \|/, `| ${nuevo.get(old)} |`));
+  markdown = cuerpo.replace(/\[(\d+)\]/g, (_, n) => `[${nuevo.get(Number(n))}]`) + fuentesSec.slice(0, fuentesSec.indexOf("|---|---|---|---|---|") + "|---|---|---|---|---|".length) + "\n" + filasOrd.join("\n") + "\n";
 
   // 5. Verificación
   if (derived.length) evidence["derivadas.json"] = { constants: derived };

@@ -101,3 +101,24 @@ test("SPEC cubre series del catálogo y parseArgs valida", async () => {
   assert.throws(() => parseArgs(["--hasta", "octubre"]), /AAAA-MM/);
   assert.throws(() => parseArgs(["--otra"]), /Uso/);
 });
+
+test("las citas se numeran por orden de aparición y la tabla de fuentes sigue ese orden", async () => {
+  const vals = { ...base,
+    PN01728AM: { fn: (k) => 3 + (k % 4) * 0.5, dec: 1, name: "PBI" },
+    PN38714BM: { fn: (k) => 6000 + (k % 12) * 50, dec: 0, name: "X" },
+    PN38718BM: { fn: (k) => 5000 + (k % 12) * 40, dec: 0, name: "M" },
+    PN38723BM: { fn: (k) => 1000 - (k % 12) * 30, dec: 0, name: "B" } };
+  const r = await buildReport({ fetchSeries: makeFake(vals), today: "2026-11-28" });
+  const cuerpo = r.markdown.slice(0, r.markdown.indexOf("## Fuentes"));
+  const orden = []; for (const m of cuerpo.matchAll(/\[(\d+)\]/g)) if (!orden.includes(+m[1])) orden.push(+m[1]);
+  assert.deepEqual(orden, orden.map((_, i) => i + 1)); // 1,2,3,... sin saltos al leer de arriba abajo
+  const filas = [...r.markdown.matchAll(/^\| (\d+) \| .* \| (P[A-Z]\d{5}[A-Z]{2}) \|/gm)].map((m) => +m[1]);
+  assert.deepEqual(filas, filas.map((_, i) => i + 1));
+  assert.equal(filas.length, orden.length);
+  assert.equal(r.verification.ok, true);
+});
+test("redacción: 'sin alimentos y energía' excluye esos grupos por completo (no se llama 'volátiles')", async () => {
+  const r = await buildReport({ fetchSeries: makeFake(base), today: "2026-11-28" });
+  assert.match(r.markdown, /que excluye por completo esos dos grupos/);
+  assert.doesNotMatch(r.markdown, /componentes más volátiles/);
+});

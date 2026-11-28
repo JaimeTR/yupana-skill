@@ -8,7 +8,8 @@ Definiciones estables y cómo leerlas. Los **valores**, los **años base** y los
 | **IPC (Lima Metropolitana)** | Cambio de precios de una canasta de consumo de los hogares de Lima Metropolitana (publica el INEI) | No representa a todo el país. La canasta y el año base se actualizan; las series viejas pueden estar empalmadas |
 | **Inflación interanual** | Variación del IPC frente al mismo mes del año anterior | Sufre **efectos base**: un alza fuerte hace 12 meses puede bajar la cifra aunque los precios sigan subiendo |
 | **Inflación mensual / acumulada** | Variación frente al mes previo / frente a diciembre del año previo | La mensual es volátil y estacional |
-| **Inflación subyacente** | Inflación sin los componentes más volátiles (en el BCRP, "sin alimentos y energía") | Sirve para ver la tendencia; la definición exacta debe citarse |
+| **IPC sin alimentos y energía** | Índice que excluye por completo el grupo de alimentos y la energía (combustibles, electricidad) | No es lo mismo que la inflación subyacente: sus cifras difieren |
+| **Inflación subyacente (IPC subyacente)** | Medida del BCRP que excluye los rubros de precios más volátiles que agrupa como *no subyacente* (ciertos alimentos, combustibles, transportes y servicios públicos; ver las series *Inflación No Subyacente* de BCRPData) | Son series distintas (`PN01279PM` vs `PN01277PM`) y dan valores distintos; di siempre cuál usas y revisa la definición en los metadatos de la serie |
 | **Meta de inflación** | El BCRP aplica un esquema de metas de inflación con un rango meta (2 % ± 1 punto porcentual, es decir 1 %-3 %). Verifica el rango vigente en el sitio del BCRP | Comparar siempre contra el rango, no contra un punto |
 | **Expectativas de inflación** | Lo que esperan analistas/empresas (encuestas del BCRP) | Son encuestas: citar fecha y universo |
 

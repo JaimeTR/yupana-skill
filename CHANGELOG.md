@@ -15,6 +15,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Confirmar el esquema real de la API del BCRP y publicar un catálogo verificado de series.
 - Fuentes adicionales gratuitas (Banco Mundial, datos abiertos).
 
+## [0.4.1] - 2026-11-28
+### Corregido (hallazgos de la primera ronda de evaluaciones con agentes)
+- **Filtro anti-bots del BCRP (Incapsula):** el servidor responde a veces con una página HTML de desafío (403, o incluso 200) en lugar de JSON. Antes el cliente fallaba con "no devolvió JSON válido" sin reintentar; ahora reconoce el desafío, reintenta con espera creciente (hasta 4 veces) y, si persiste, lo explica con claridad en el error.
+- La guía y el generador distinguían mal "IPC subyacente" de "IPC sin alimentos y energía" (son series distintas con valores distintos). Corregidas la definición, la redacción del informe y el aviso en `SKILL.md`.
+- En el informe generado, las citas se numeran por orden de aparición y la tabla de fuentes sigue ese orden.
+### Añadido
+- 8 casos de evaluación con afirmaciones verificables en `skills/yupana-peru/evals/` (inflación último dato, variación de una tasa, serie fuera de catálogo, sin red, informe completo, verificar borrador, rango meta, texto externo con instrucciones).
+
 ## [0.4.0] - 2026-11-28
 ### Añadido
 - `scripts/informe.mjs`: **generador determinista del informe de coyuntura mensual**. Descarga 9 series del catálogo (IPC mensual e interanual, IPC sin alimentos y energía, tipo de cambio, tasa de referencia, PBI y comercio exterior), calcula variaciones, redacta con plantillas en español (comparaciones, "subió a/bajó a/se mantuvo en", rezagos de publicación, tasa sin cambios o con último cambio) y verifica todas las cifras antes de entregar. Salida: `informe.md`, `meta.json` y `evidencia/`.
