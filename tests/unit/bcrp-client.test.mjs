@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildUrl, parseResponse, fetchSeries, BcrpError } from "../../skills/yupana-peru/scripts/lib/bcrp-client.mjs";
+import { buildUrl, parseResponse, fetchSeries, BcrpError, USER_AGENT } from "../../skills/yupana-peru/scripts/lib/bcrp-client.mjs";
 
 // FIXTURE SINTÉTICO: forma esperada de la respuesta, valores inventados. No es un dato real.
 const sintetico = {
@@ -58,17 +58,39 @@ test("parseResponse: formato inesperado lanza error claro", () => {
   assert.throws(() => parseResponse({ foo: 1 }), BcrpError);
   assert.throws(() => parseResponse(null), BcrpError);
 });
-test("fetchSeries: HTTP de error -> BcrpError con status", async () => {
-  const fake = async () => ({ ok: false, status: 503 });
-  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake }), (e) => e instanceof BcrpError && e.status === 503);
+test("fetchSeries: HTTP de error persistente -> BcrpError con status tras agotar reintentos", async () => {
+  let calls = 0;
+  const fake = async () => { calls++; return { ok: false, status: 503 }; };
+  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake, delayMs: 0 }), (e) => e instanceof BcrpError && e.status === 503);
+  assert.equal(calls, 4); // 1 intento + 3 reintentos
+});
+test("fetchSeries: reintenta un 403 intermitente y tiene éxito (registra los intentos)", async () => {
+  const seq = [{ ok: false, status: 403 }, { ok: false, status: 403 }, { ok: true, status: 200, json: async () => sintetico }];
+  let i = 0;
+  const r = await fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: async () => seq[i++], delayMs: 0 });
+  assert.equal(r.source.attempts, 3);
+});
+test("fetchSeries: un 404 no se reintenta", async () => {
+  let calls = 0;
+  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: async () => { calls++; return { ok: false, status: 404 }; }, delayMs: 0 }), (e) => e.status === 404);
+  assert.equal(calls, 1);
 });
 test("fetchSeries: sin red -> error explícito, nunca datos inventados", async () => {
   const fake = async () => { throw new Error("ENOTFOUND"); };
-  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake }), /No se pudo conectar/);
+  await assert.rejects(fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake, delayMs: 0 }), /No se pudo conectar/);
 });
 test("fetchSeries: éxito devuelve cita con URL", async () => {
   const fake = async () => ({ ok: true, status: 200, json: async () => sintetico });
   const r = await fetchSeries(["A1", "B2"], "2024-1", "2024-2", { fetchImpl: fake });
   assert.match(r.source.url, /A1-B2/);
   assert.ok(r.source.retrievedAt);
+});
+
+test("fetchSeries se identifica con un User-Agent descriptivo (el BCRP rechaza los genéricos como 'node')", async () => {
+  let init;
+  const fake = async (_url, i) => { init = i; return { ok: true, status: 200, json: async () => sintetico }; };
+  await fetchSeries(["A1"], "2024-1", "2024-2", { fetchImpl: fake });
+  assert.equal(init.headers["User-Agent"], USER_AGENT);
+  assert.match(USER_AGENT, /^yupana-skill\/\S+ \(\+https:\/\/github\.com\//);
+  assert.ok(!/@/.test(USER_AGENT)); // sin correos ni datos personales
 });

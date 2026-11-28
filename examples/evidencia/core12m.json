@@ -1,0 +1,73 @@
+{
+  "title": "Índice de precios Lima Metropolitana (var% 12 meses)",
+  "series": [
+    {
+      "name": "Índice de precios Lima Metropolitana (var% 12 meses) - IPC Sin Alimentos y Energía",
+      "decimals": 2,
+      "points": [
+        {
+          "period": "Sep.2025",
+          "value": 1.81190804113578
+        },
+        {
+          "period": "Oct.2025",
+          "value": 1.77214943570156
+        },
+        {
+          "period": "Nov.2025",
+          "value": 1.76500146034674
+        },
+        {
+          "period": "Dic.2025",
+          "value": 1.83078207610407
+        },
+        {
+          "period": "Ene.2026",
+          "value": 2.02448837702698
+        },
+        {
+          "period": "Feb.2026",
+          "value": 2.19875026978883
+        },
+        {
+          "period": "Mar.2026",
+          "value": 3.65449946867119
+        },
+        {
+          "period": "Abr.2026",
+          "value": 4.40585873023088
+        },
+        {
+          "period": "May.2026",
+          "value": 4.44409019158662
+        },
+        {
+          "period": "Jun.2026",
+          "value": 4.4638296190724
+        },
+        {
+          "period": "Jul.2026",
+          "value": 4.56510355827558
+        },
+        {
+          "period": "Ago.2026",
+          "value": 4.4992409271019
+        },
+        {
+          "period": "Sep.2026",
+          "value": 4.51359798883213
+        },
+        {
+          "period": "Oct.2026",
+          "value": 4.63595223417675
+        }
+      ]
+    }
+  ],
+  "source": {
+    "name": "BCRPData",
+    "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01277PM/json/2025-9/2026-10/esp",
+    "retrievedAt": "2026-11-28T19:22:20.481Z",
+    "attempts": 2
+  }
+}

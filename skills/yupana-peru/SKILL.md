@@ -1,6 +1,6 @@
 ---
 name: yupana-peru
-version: 0.2.1
+version: 0.3.0
 author: Jaime TR
 license: MIT
 description: Consulta series económicas del Perú (BCRP y otras fuentes públicas gratuitas), calcula variaciones y redacta informes de coyuntura en español con cada cifra citada. Úsalo cuando pidan datos, gráficos o análisis de inflación, PBI, tipo de cambio, tasa de referencia, comercio exterior u otras variables macroeconómicas del Perú.
@@ -22,20 +22,29 @@ Asistente para economistas y estudiantes: de la pregunta al informe, con datos o
 ## Cómo consultar datos del BCRP
 La API pública de BCRPData **no requiere clave, cuenta ni suscripción**. Requiere Node 18+ y acceso a internet. Desde la carpeta del skill:
 
+**1. Encuentra la serie** en el catálogo verificado (34 series: inflación, tipo de cambio, tasas, PBI, comercio exterior, reservas, empleo, fiscal):
 ```bash
-node scripts/bcrp.mjs get <CÓDIGO[,CÓDIGO...]> [desde [hasta]] [--calc prev|yoy|ytd|ma:N]
+node scripts/bcrp.mjs search "inflación interanual"
+```
+Devuelve código, nombre, frecuencia, decimales, tipo (`rate` tasa/variación, `index` índice, `level` nivel) y último dato. **No adivines códigos**: si la serie no está en el catálogo, pide el código al usuario (sección *Metadatos* de https://estadisticas.bcrp.gob.pe/estadisticas/series/) y dilo.
+
+**2. Consulta los datos:**
+```bash
+node scripts/bcrp.mjs get <CÓDIGO[,CÓDIGO...]> [desde [hasta]] [--calc prev|yoy|ytd|dif|ma:N]
 ```
 - De 1 a 10 códigos separados por coma; **deben ser de la misma frecuencia** (si no, el BCRP solo devuelve los de la primera serie).
 - Fechas `AAAA-M` (ej. `2024-1`). Sin fechas: los datos más recientes. Con una sola fecha: consulta de ese periodo.
-- `--calc`: `prev` variación sobre el periodo anterior, `yoy` interanual, `ytd` acumulada en el año, `ma:N` media móvil de N periodos.
-- Los códigos de serie se buscan en https://estadisticas.bcrp.gob.pe/estadisticas/series/ (sección **Metadatos** o al consultar una serie). Pide al usuario el código si no lo conoces; **no adivines códigos**.
-- La salida es JSON con `series[].points`, `calc` (si se pidió) y `source` (cita).
+- `--calc`: `prev` variación porcentual sobre el periodo anterior, `yoy` interanual, `ytd` acumulada en el año, `dif` diferencia absoluta (cambio en puntos), `ma:N` media móvil de N periodos.
+- **Series tipo `rate`** (ya son un %): no uses `prev`, `yoy` ni `ytd` (darían la variación de una variación); usa `dif`. El script avisa por stderr.
+- La salida es JSON con `series[].points`, `calc` (si se pidió) y `source` (cita: URL, fecha de consulta, intentos).
+- El BCRP responde a veces 403 de forma intermitente; el script reintenta solo (hasta 3 veces). Si falla igual, informa el error: no rellenes con datos de memoria.
+- Con red corporativa o proxy: `NODE_USE_ENV_PROXY=1` (y `NODE_EXTRA_CA_CERTS` si el proxy inspecciona TLS).
 
 Cada serie trae `decimals`: los decimales con que el BCRP publica el dato. **Redondea a ese número al escribir** (el valor completo trae muchos más). Los nombres de periodo mensuales usan abreviaturas como `Ene.2013`, `Sep.2013`.
 
 **Series descontinuadas y años base:** muchas series tienen versiones con distinto año base y algunas figuran como "(descontinuada)" en su título. Antes de usar una serie en un informe, confirma que está vigente y di el año base. Para el IPC de Lima Metropolitana, la serie vigente es la de índice **Dic.2021 = 100**; la de 2009 = 100 está descontinuada.
 
-Formatos de periodo soportados: mensual (`Ene.2024`), trimestral (`T1.2024`), anual (`2024`). Otros devuelven `null` en los cálculos de variación; avísalo.
+Formatos de periodo soportados (observados en la API real): mensual (`Ene.2024`), trimestral (`T1.2024` o `T3.26`), anual (`2024`) y diario (`27.Nov.26`). Otros devuelven `null` en los cálculos; avísalo.
 
 ## Flujo para un informe de coyuntura
 1. Define periodo y variables con el usuario (inflación, actividad, tipo de cambio, tasa, sector externo).
@@ -73,8 +82,8 @@ Si el usuario es **estudiante**, explica los conceptos y el método con más det
 ## Estilo de redacción
 Español claro y directo. Primero el hallazgo, luego el dato que lo respalda. Unidades y periodo siempre explícitos ("3,2 % interanual en mayo de 2025"). Sin adjetivos que la cifra no justifique.
 
-## Límites actuales (v0.1.x)
-- Solo fuente BCRP vía API pública. Más fuentes públicas gratuitas se añadirán después.
+## Límites actuales (v0.3.x)
+- Solo fuente BCRP vía API pública y 34 series verificadas (`references/series-bcrp.md`). Más series y más fuentes gratuitas se añadirán después.
 - URL y formato de respuesta confirmados con la guía oficial y una respuesta real del BCRP.
 - Revisa las Condiciones de Uso de BCRPData antes de redistribuir datos.
 - Herramienta de apoyo: no sustituye el criterio profesional ni constituye asesoría financiera.

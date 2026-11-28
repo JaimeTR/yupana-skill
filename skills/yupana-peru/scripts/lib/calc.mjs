@@ -16,6 +16,11 @@ function indexByKey(points) {
   return map;
 }
 
+// Diferencia absoluta respecto al periodo anterior (para tasas y porcentajes: cambio en puntos).
+export function diferencia(points) {
+  return points.map((p, i) => ({ period: p.period, value: i === 0 || p.value == null || points[i - 1].value == null ? null : p.value - points[i - 1].value }));
+}
+
 // Variación porcentual respecto al periodo anterior (m/m, t/t o a/a según frecuencia).
 export function varPrevia(points) {
   return points.map((p, i) => ({ period: p.period, value: i === 0 ? null : pct(p.value, points[i - 1].value) }));
@@ -36,9 +41,13 @@ export function varInteranual(points) {
 // Para series de nivel (índices). Requiere el último periodo del año anterior.
 export function varAcumuladaAnio(points) {
   const idx = indexByKey(points);
+  // Series diarias: la base es el último dato disponible del año anterior.
+  const lastOfYear = new Map();
+  for (const p of points) { const i = parsePeriod(p.period); if (i && i.freq === "D") { const cur = lastOfYear.get(i.year); if (!cur || i.index > cur.index) lastOfYear.set(i.year, { index: i.index, value: p.value }); } }
   return points.map((p) => {
     const info = parsePeriod(p.period);
     if (!info) return { period: p.period, value: null };
+    if (info.freq === "D") return { period: p.period, value: pct(p.value, lastOfYear.get(info.year - 1)?.value ?? null) };
     const n = PERIODS_PER_YEAR[info.freq];
     const base = idx.get(`${info.freq}:${info.year - 1}:${n}`);
     return { period: p.period, value: pct(p.value, base ?? null) };

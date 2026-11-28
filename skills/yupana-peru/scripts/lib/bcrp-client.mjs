@@ -22,6 +22,9 @@ export class BcrpError extends Error {
 // - el idioma (esp/ing) va después de los dos periodos.
 // - No requiere clave ni suscripción.
 export const MAX_SERIES = 10;
+// El servidor del BCRP rechaza (403) los clientes con User-Agent genérico ("node", "curl", "undici") y acepta
+// los que se identifican. Se envía un identificador descriptivo, sin datos personales.
+export const USER_AGENT = "yupana-skill/0.3 (+https://github.com/JaimeTR/yupana-skill)";
 const DATE = /^\d{4}(-\d{1,2}){0,2}$/; // AAAA, AAAA-M o AAAA-M-D: evita inyectar rutas o parámetros
 
 export function buildUrl(codes, from, to, lang = "esp") {
@@ -61,20 +64,34 @@ export function parseResponse(raw, { url, retrievedAt } = {}) {
   };
 }
 
-export async function fetchSeries(codes, from, to, { lang = "esp", fetchImpl = fetch } = {}) {
+// El BCRP responde a veces 403 de forma intermitente (filtro anti-abuso) y, como cualquier servicio, 429/5xx o cortes de red.
+// Se reintenta con espera creciente; si se agotan los intentos se informa el error real (nunca se inventan datos).
+const RETRY_STATUS = (st) => st === 403 || st === 429 || (st >= 500 && st <= 599);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function fetchSeries(codes, from, to, { lang = "esp", fetchImpl = fetch, retries = 3, delayMs = 800 } = {}) {
   const url = buildUrl(codes, from, to, lang);
-  let res;
-  try {
-    res = await fetchImpl(url);
-  } catch (e) {
-    throw new BcrpError(`No se pudo conectar con el BCRP: ${e.message}`, { url });
+  const headers = { "User-Agent": process.env.YUPANA_USER_AGENT || USER_AGENT, Accept: "application/json" };
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    if (attempt > 0) await sleep(delayMs * 2 ** (attempt - 1) + Math.floor(Math.random() * delayMs * 0.25));
+    let res;
+    try {
+      res = await fetchImpl(url, { headers });
+    } catch (e) {
+      lastError = new BcrpError(`No se pudo conectar con el BCRP: ${e.message}`, { url });
+      continue;
+    }
+    if (!res.ok) {
+      lastError = new BcrpError(`El BCRP respondió ${res.status}`, { status: res.status, url });
+      if (RETRY_STATUS(res.status)) continue;
+      throw lastError; // 404 u otros: reintentar no ayuda
+    }
+    let raw;
+    try { raw = await res.json(); } catch { throw new BcrpError("El BCRP no devolvió JSON válido", { url }); }
+    const out = parseResponse(raw, { url });
+    out.source.attempts = attempt + 1;
+    return out;
   }
-  if (!res.ok) throw new BcrpError(`El BCRP respondió ${res.status}`, { status: res.status, url });
-  let raw;
-  try {
-    raw = await res.json();
-  } catch {
-    throw new BcrpError("El BCRP no devolvió JSON válido", { url });
-  }
-  return parseResponse(raw, { url });
+  throw lastError;
 }

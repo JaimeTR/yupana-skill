@@ -12,6 +12,7 @@ test("trimestral y anual", () => {
   assert.equal(parsePeriod("2018").freq, "A");
 });
 test("formatos no soportados devuelven null, no se adivinan", () => {
-  assert.equal(parsePeriod("02.Ene.20"), null);
+  assert.equal(parsePeriod("2020-01-02"), null);
+  assert.equal(parsePeriod("Q1 2020"), null);
   assert.equal(parsePeriod("basura"), null);
 });

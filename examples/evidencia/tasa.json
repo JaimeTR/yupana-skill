@@ -1,0 +1,134 @@
+{
+  "title": "Tasas de interés del Banco Central de Reserva",
+  "series": [
+    {
+      "name": "Tasas de interés del Banco Central de Reserva - Tasa de Referencia de la Política Monetaria",
+      "decimals": 2,
+      "points": [
+        {
+          "period": "Sep.2025",
+          "value": 4.25
+        },
+        {
+          "period": "Oct.2025",
+          "value": 4.25
+        },
+        {
+          "period": "Nov.2025",
+          "value": 4.25
+        },
+        {
+          "period": "Dic.2025",
+          "value": 4.25
+        },
+        {
+          "period": "Ene.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Feb.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Mar.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Abr.2026",
+          "value": 4.25
+        },
+        {
+          "period": "May.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Jun.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Jul.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Ago.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Sep.2026",
+          "value": 4.25
+        },
+        {
+          "period": "Oct.2026",
+          "value": 4.25
+        }
+      ],
+      "calc": {
+        "type": "dif",
+        "points": [
+          {
+            "period": "Sep.2025",
+            "value": null
+          },
+          {
+            "period": "Oct.2025",
+            "value": 0
+          },
+          {
+            "period": "Nov.2025",
+            "value": 0
+          },
+          {
+            "period": "Dic.2025",
+            "value": 0
+          },
+          {
+            "period": "Ene.2026",
+            "value": 0
+          },
+          {
+            "period": "Feb.2026",
+            "value": 0
+          },
+          {
+            "period": "Mar.2026",
+            "value": 0
+          },
+          {
+            "period": "Abr.2026",
+            "value": 0
+          },
+          {
+            "period": "May.2026",
+            "value": 0
+          },
+          {
+            "period": "Jun.2026",
+            "value": 0
+          },
+          {
+            "period": "Jul.2026",
+            "value": 0
+          },
+          {
+            "period": "Ago.2026",
+            "value": 0
+          },
+          {
+            "period": "Sep.2026",
+            "value": 0
+          },
+          {
+            "period": "Oct.2026",
+            "value": 0
+          }
+        ]
+      }
+    }
+  ],
+  "source": {
+    "name": "BCRPData",
+    "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04722MM/json/2025-9/2026-10/esp",
+    "retrievedAt": "2026-11-28T19:22:24.568Z",
+    "attempts": 1
+  }
+}

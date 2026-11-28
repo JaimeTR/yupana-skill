@@ -1,0 +1,134 @@
+{
+  "title": "Tipo de cambio - promedio del periodo (S/ por US$)",
+  "series": [
+    {
+      "name": "Tipo de cambio - promedio del periodo (S/ por US$) - Interbancario - Promedio",
+      "decimals": 3,
+      "points": [
+        {
+          "period": "Sep.2025",
+          "value": 3.50180454545455
+        },
+        {
+          "period": "Oct.2025",
+          "value": 3.41322727272727
+        },
+        {
+          "period": "Nov.2025",
+          "value": 3.37263
+        },
+        {
+          "period": "Dic.2025",
+          "value": 3.36686315789474
+        },
+        {
+          "period": "Ene.2026",
+          "value": 3.356115
+        },
+        {
+          "period": "Feb.2026",
+          "value": 3.35664
+        },
+        {
+          "period": "Mar.2026",
+          "value": 3.44835909090909
+        },
+        {
+          "period": "Abr.2026",
+          "value": 3.44349
+        },
+        {
+          "period": "May.2026",
+          "value": 3.435275
+        },
+        {
+          "period": "Jun.2026",
+          "value": 3.40596190476191
+        },
+        {
+          "period": "Jul.2026",
+          "value": 3.40022631578947
+        },
+        {
+          "period": "Ago.2026",
+          "value": 3.36295
+        },
+        {
+          "period": "Sep.2026",
+          "value": 3.37910454545455
+        },
+        {
+          "period": "Oct.2026",
+          "value": 3.44205238095238
+        }
+      ],
+      "calc": {
+        "type": "yoy",
+        "points": [
+          {
+            "period": "Sep.2025",
+            "value": null
+          },
+          {
+            "period": "Oct.2025",
+            "value": null
+          },
+          {
+            "period": "Nov.2025",
+            "value": null
+          },
+          {
+            "period": "Dic.2025",
+            "value": null
+          },
+          {
+            "period": "Ene.2026",
+            "value": null
+          },
+          {
+            "period": "Feb.2026",
+            "value": null
+          },
+          {
+            "period": "Mar.2026",
+            "value": null
+          },
+          {
+            "period": "Abr.2026",
+            "value": null
+          },
+          {
+            "period": "May.2026",
+            "value": null
+          },
+          {
+            "period": "Jun.2026",
+            "value": null
+          },
+          {
+            "period": "Jul.2026",
+            "value": null
+          },
+          {
+            "period": "Ago.2026",
+            "value": null
+          },
+          {
+            "period": "Sep.2026",
+            "value": -3.5039077254973683
+          },
+          {
+            "period": "Oct.2026",
+            "value": 0.8445118335784985
+          }
+        ]
+      }
+    }
+  ],
+  "source": {
+    "name": "BCRPData",
+    "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01207PM/json/2025-9/2026-10/esp",
+    "retrievedAt": "2026-11-28T19:22:22.520Z",
+    "attempts": 1
+  }
+}

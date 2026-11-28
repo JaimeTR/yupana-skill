@@ -15,6 +15,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Confirmar el esquema real de la API del BCRP y publicar un catálogo verificado de series.
 - Fuentes adicionales gratuitas (Banco Mundial, datos abiertos).
 
+## [0.3.0] - 2026-11-28
+### Añadido
+- **Catálogo de 34 series verificadas** contra la API real (`scripts/data/catalog.json`), generado con `tools/build-catalog.mjs` a partir de los metadatos oficiales del BCRP: inflación, tipo de cambio, tasas, PBI, comercio exterior, reservas, empleo y fiscal.
+- `bcrp.mjs search <palabras>`: búsqueda por palabras (sin tildes ni mayúsculas) en el catálogo.
+- `--calc dif` (diferencia absoluta, para tasas) y aviso cuando se calcula la variación porcentual de una serie que ya es una tasa.
+- Periodos reales soportados: diario (`27.Nov.26`) y trimestral con año de 2 dígitos (`T3.26`).
+- Ejemplo real de punta a punta en `examples/` (informe verificado 18/18).
+### Corregido
+- La API del BCRP rechaza con 403 los User-Agent genéricos (`node`, `curl`): el cliente ahora se identifica como `yupana-skill`.
+- 403 intermitentes del BCRP: reintentos con espera creciente (hasta 3), con registro de los intentos en la cita.
+- Los metadatos oficiales indican "Fecha de fin" desfasada respecto al dato real: el catálogo guarda el último dato observado en la API.
+
 ## [0.2.1] - 2026-11-03
 ### Confirmado con datos reales
 - El esquema JSON de la API del BCRP quedó confirmado con una respuesta real (series `PN01288PM` y `PN01289PM`, Ene.2013 a Sep.2016), guardada como prueba en `tests/fixtures/`.
